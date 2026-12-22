@@ -15,6 +15,9 @@
         android:theme="@style/Theme.MyWaterTracker"
         tools:targetApi="31">
         <activity
+            android:name=".StatsActivity"
+            android:exported="false" />
+        <activity
             android:name=".RecordsActivity"
             android:exported="false" />
         <activity

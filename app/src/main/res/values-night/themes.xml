@@ -1,16 +1,14 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.MyWaterTracker" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_200</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_200</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+<resources>
+    <style name="Theme.MyWaterTracker" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/water_primary</item>
+        <item name="colorOnPrimary">@color/water_on_primary</item>
+        <item name="colorPrimaryContainer">@color/water_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/water_on_primary_container</item>
+        <item name="colorSecondary">@color/water_secondary</item>
+        <item name="android:colorBackground">@color/water_surface</item>
+        <item name="colorSurface">@color/water_surface</item>
+        <item name="colorOnSurface">@color/water_on_surface</item>
+        <item name="android:statusBarColor">@color/water_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

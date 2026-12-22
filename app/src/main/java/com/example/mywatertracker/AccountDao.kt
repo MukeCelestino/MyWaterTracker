@@ -1,6 +1,5 @@
 package com.example.mywatertracker
 
-import android.accounts.Account
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -8,15 +7,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AccountDao {
-    @Query("SELECT * FROM account_table")
+    @Query("SELECT * FROM account_table ORDER BY timestamp DESC, id DESC")
     fun getAll(): Flow<List<AccountEntity>>
 
     @Insert
-    fun insertAll(accounts: List<AccountEntity>)
+    suspend fun insertAll(accounts: List<AccountEntity>)
 
     @Insert
-    fun insert(account: AccountEntity)
+    suspend fun insert(account: AccountEntity)
 
     @Query("DELETE FROM account_table")
-    fun deleteAll()
+    suspend fun deleteAll()
 }
