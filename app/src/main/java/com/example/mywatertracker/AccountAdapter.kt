@@ -2,6 +2,8 @@ package com.example.mywatertracker
 
 import android.content.Context
 import android.content.Intent
+import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.TextureView
 import android.view.View
@@ -38,8 +40,12 @@ class AccountAdapter (private val context: Context, private val accounts: List<A
         }
 
         fun bind(account: Accnt) {
-            rec.text = account.timeOfDay
-            amt.text = account.amountDrank
+            val day = if (DateUtils.isToday(account.timestamp)) "Today"
+            else DateFormat.getMediumDateFormat(context).format(account.timestamp)
+            rec.text = day + ", " + DateFormat.getTimeFormat(context).format(account.timestamp)
+            amt.text = context.resources.getQuantityString(
+                R.plurals.cups, account.amountDrank, account.amountDrank
+            )
 
         }
 

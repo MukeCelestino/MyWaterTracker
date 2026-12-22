@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Water palette (dark) -->
+    <color name="water_primary">#FF9FCAFF</color>
+    <color name="water_on_primary">#FF003258</color>
+    <color name="water_primary_container">#FF00497D</color>
+    <color name="water_on_primary_container">#FFD2E8FF</color>
+    <color name="water_secondary">#FF4DD0E1</color>
+    <color name="water_surface">#FF101418</color>
+    <color name="water_on_surface">#FFE0E2E8</color>
+</resources>
