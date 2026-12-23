@@ -2,8 +2,4 @@
     <string name="app_name">My Water Tracker</string>
     <string name="trends">Trends</string>
     <string name="add_water">Add water</string>
-    <plurals name="cups">
-        <item quantity="one">%d cup</item>
-        <item quantity="other">%d cups</item>
-    </plurals>
 </resources>

@@ -34,6 +34,7 @@ class AccountAdapter (private val context: Context, private val accounts: List<A
 
         private val rec = itemView.findViewById<TextView>(R.id.acc)
         private val amt = itemView.findViewById<TextView>(R.id.amnt)
+        private val sub = itemView.findViewById<TextView>(R.id.sub)
 
         init {
             itemView.setOnClickListener(this)
@@ -43,9 +44,9 @@ class AccountAdapter (private val context: Context, private val accounts: List<A
             val day = if (DateUtils.isToday(account.timestamp)) "Today"
             else DateFormat.getMediumDateFormat(context).format(account.timestamp)
             rec.text = day + ", " + DateFormat.getTimeFormat(context).format(account.timestamp)
-            amt.text = context.resources.getQuantityString(
-                R.plurals.cups, account.amountDrank, account.amountDrank
-            )
+            amt.text = Volume.formatOz(account.amountMl)
+            sub.text = account.containerLabel
+            sub.visibility = if (account.containerLabel.isNullOrBlank()) View.GONE else View.VISIBLE
 
         }
 

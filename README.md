@@ -27,6 +27,8 @@ The following **optional** features are implemented:
 The following **additional** features are implemented:
 
 - [x] **Daily goal with progress** - set your own goal (default 8 cups) and see today's progress on the main screen
+- [x] **Containers** - add your own bottles, cups and glasses with a nickname and a size (e.g. "Pink Owala, 24 oz"), then pick one from a dropdown and log how many you drank
+- [x] **Ounces everywhere** - amounts, goal and trends are shown in oz and stored in millilitres underneath, so a ml/oz toggle can be added later
 - [x] **Input validation** - empty or non-numeric amounts are rejected; the amount is stored as a number
 - [x] **Time picker** - choose when you drank, instead of typing the time
 - [x] **Database migration** - Room v1 to v2 keeps existing entries when upgrading
@@ -54,6 +56,7 @@ Updates since the first version:
 - Amount is stored as an `Int` and time as a timestamp, which is what makes daily totals and trends possible. Old entries are migrated; their free-text times could not be parsed, so they were given the migration time and keep their original order.
 - Room was bumped to 2.4.3 because 2.4.2 would not generate code for `suspend` DAO methods with Kotlin 1.7.10.
 - Added a splash screen using the `androidx.core:core-splashscreen` library, with a custom water-drop logo and matching launcher icon. On Android 6-7 (API 23-25) the home-screen icon is still the old image, because those versions do not support adaptive icons.
+- Amounts moved from whole cups to millilitres (1 cup = 8 fl oz), and entries remember the container they came from. The database migration (v2 to v3) converts old entries and your old goal, and adds a starter "Cup" container. It was tested on an emulator with real old data.
 - Build tooling was upgraded to Android Gradle Plugin 7.4.2 and Gradle 7.5 (the package name now lives in `namespace` in `app/build.gradle`).
 
 Known gaps: no daily photo feature yet, and the v1 to v2 migration has not been tried on a device with real old data.

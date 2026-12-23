@@ -11,6 +11,7 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Simple bar chart: one bar per day, a dashed line at the daily goal. */
 class BarChartView @JvmOverloads constructor(
@@ -38,7 +39,7 @@ class BarChartView @JvmOverloads constructor(
         this.days = days
         this.goal = goal
         contentDescription = days.joinToString("; ") {
-            "${dayFormat.format(it.dayStart)}: ${it.cups} cups"
+            "${dayFormat.format(it.dayStart)}: ${Volume.formatOz(it.ml)}"
         }
         invalidate()
     }
@@ -53,20 +54,20 @@ class BarChartView @JvmOverloads constructor(
         val topPad = 22 * density
         val bottomPad = 26 * density
         val plotH = height - topPad - bottomPad
-        val maxVal = maxOf(goal, days.maxOf { it.cups }, 1).toFloat()
+        val maxVal = maxOf(goal, days.maxOf { it.ml }, 1).toFloat()
         val slot = width.toFloat() / days.size
         val barW = slot * 0.55f
         val baseline = topPad + plotH
 
         days.forEachIndexed { i, d ->
             val cx = slot * i + slot / 2
-            val h = plotH * d.cups / maxVal
+            val h = plotH * d.ml / maxVal
             val isToday = i == days.lastIndex
             barPaint.color = if (isToday) primary else ColorUtils.setAlphaComponent(primary, 110)
-            if (d.cups > 0) {
+            if (d.ml > 0) {
                 bar.set(cx - barW / 2, baseline - h, cx + barW / 2, baseline)
                 canvas.drawRoundRect(bar, 8 * density, 8 * density, barPaint)
-                canvas.drawText(d.cups.toString(), cx, baseline - h - 6 * density, textPaint)
+                canvas.drawText(Volume.mlToOz(d.ml).roundToInt().toString(), cx, baseline - h - 6 * density, textPaint)
             }
             canvas.drawText(dayFormat.format(d.dayStart), cx, height - 6 * density, textPaint)
         }

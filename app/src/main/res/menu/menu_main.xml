@@ -1,6 +1,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_containers"
+        android:icon="@drawable/ic_bottle"
+        android:title="Containers"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/action_trends"
         android:icon="@drawable/ic_chart"
         android:title="@string/trends"

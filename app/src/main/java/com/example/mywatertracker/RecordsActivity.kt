@@ -1,17 +1,31 @@
 package com.example.mywatertracker
 
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.format.DateFormat
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class RecordsActivity : AppCompatActivity() {
     private val chosen = Calendar.getInstance()
+    private var containers: List<ContainerEntity> = emptyList()
+    private var selected: ContainerEntity? = null
+
+    private lateinit var dropdown: AutoCompleteTextView
+    private lateinit var quantityField: EditText
+    private lateinit var totalPreview: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,7 +35,9 @@ class RecordsActivity : AppCompatActivity() {
             .setNavigationOnClickListener { finish() }
 
         val timeField = findViewById<EditText>(R.id.time)
-        val amountField = findViewById<EditText>(R.id.amountOfWater)
+        dropdown = findViewById(R.id.containerDropdown)
+        quantityField = findViewById(R.id.amountOfWater)
+        totalPreview = findViewById(R.id.totalPreview)
 
         fun showTime() {
             timeField.setText(DateFormat.getTimeFormat(this).format(chosen.time))
@@ -42,17 +58,71 @@ class RecordsActivity : AppCompatActivity() {
             ).show()
         }
 
+        dropdown.setOnItemClickListener { _, _, position, _ ->
+            selected = containers.getOrNull(position)
+            updateTotal()
+        }
+        quantityField.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = updateTotal()
+        })
+
+        findViewById<TextView>(R.id.manageContainers).setOnClickListener {
+            startActivity(Intent(this, ContainersActivity::class.java))
+        }
+
+        // Keep the dropdown in sync, so containers added on the other screen show up when you come back.
+        lifecycleScope.launch {
+            (application as WaterApplication).db.containerDao().getAll().collect { list ->
+                containers = list
+                // Keep the same container selected if it still exists, otherwise pick the first.
+                selected = list.firstOrNull { it.id == selected?.id } ?: list.firstOrNull()
+                dropdown.setAdapter(
+                    ArrayAdapter(
+                        this@RecordsActivity,
+                        android.R.layout.simple_dropdown_item_1line,
+                        list.map { "${it.name} \u00B7 ${Volume.formatOz(it.volumeMl)}" }
+                    )
+                )
+                dropdown.setText(
+                    selected?.let { "${it.name} \u00B7 ${Volume.formatOz(it.volumeMl)}" } ?: "",
+                    false
+                )
+                updateTotal()
+            }
+        }
+
         findViewById<Button>(R.id.addRecord).setOnClickListener {
-            val amount = amountField.text.toString().trim().toIntOrNull()
-            if (amount == null || amount <= 0) {
-                amountField.error = "Enter a whole number of cups"
+            val container = selected
+            if (container == null) {
+                Toast.makeText(this, "Add a container first", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, ContainersActivity::class.java))
+                return@setOnClickListener
+            }
+            val quantity = quantityField.text.toString().trim().toIntOrNull()
+            if (quantity == null || quantity <= 0) {
+                quantityField.error = "Enter a whole number"
                 return@setOnClickListener
             }
 
             val app = application as WaterApplication
-            val entry = AccountEntity(chosen.timeInMillis, amount)
+            val entry = AccountEntity(
+                chosen.timeInMillis,
+                container.volumeMl * quantity,
+                Volume.label(container.name, quantity)
+            )
             app.appScope.launch { app.db.accountDao().insert(entry) }
             finish() // back to the existing MainActivity; its Flow shows the new row
         }
+    }
+
+    private fun updateTotal() {
+        val quantity = quantityField.text.toString().trim().toIntOrNull()
+        val container = selected
+        totalPreview.text =
+            if (container != null && quantity != null && quantity > 0)
+                "Total: ${Volume.formatOz(container.volumeMl * quantity)}"
+            else ""
     }
 }
