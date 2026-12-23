@@ -4,8 +4,6 @@ Submitted by: **Muketoi Celestino**
 
 **My Water Tracker** is a health metrics app that allows users to track their water intake during the day 
 
-Time spent: **5** hours spent in total
-
 ## Required Features
 
 The following **required** functionality is completed:
@@ -18,14 +16,21 @@ The following **required** functionality is completed:
  
 The following **optional** features are implemented:
 
-- [ ] **Create a UI for tracking averages and trends in metrics**
-- [ ] **Improve and customize the user interface through styling and coloring**
-- [ ] **Implement orientation responsivity**
+- [x] **Create a UI for tracking averages and trends in metrics**
+  - A Trends screen with a 7-day bar chart, daily average, best day, day streak and a week-over-week comparison
+- [x] **Improve and customize the user interface through styling and coloring**
+  - Material 3 theme with a water-blue palette, cards, floating action button, outlined inputs, and a dark mode
+- [x] **Implement orientation responsivity**
+  - The main screen has a dedicated landscape layout (goal card beside the history list)
 - [ ] **Add a daily photo feature**
 
 The following **additional** features are implemented:
 
-- [ ] List anything else that you can get done to improve the app functionality!
+- [x] **Daily goal with progress** - set your own goal (default 8 cups) and see today's progress on the main screen
+- [x] **Input validation** - empty or non-numeric amounts are rejected; the amount is stored as a number
+- [x] **Time picker** - choose when you drank, instead of typing the time
+- [x] **Database migration** - Room v1 to v2 keeps existing entries when upgrading
+- [x] **Unit tests** for the trends calculations (`StatsTest`)
 
 ## Video Walkthrough
 
@@ -42,7 +47,14 @@ GIF created with LiceCap
 
 ## Notes
 
-Describe any challenges encountered while building the app.
+Updates since the first version:
+
+- Fixed saving: entries are now validated, saved from an app-wide coroutine scope (so closing the screen can't cancel the write), and the add screen returns to the list instead of stacking a new copy of it.
+- Amount is stored as an `Int` and time as a timestamp, which is what makes daily totals and trends possible. Old entries are migrated; their free-text times could not be parsed, so they were given the migration time and keep their original order.
+- Room was bumped to 2.4.3 because 2.4.2 would not generate code for `suspend` DAO methods with Kotlin 1.7.10.
+- Build tooling was upgraded to Android Gradle Plugin 7.4.2 and Gradle 7.5 (the package name now lives in `namespace` in `app/build.gradle`).
+
+Known gaps: no daily photo feature yet, and the v1 to v2 migration has not been tried on a device with real old data.
 
 ## License
 
