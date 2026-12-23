@@ -39,7 +39,7 @@ class BarChartView @JvmOverloads constructor(
         this.days = days
         this.goal = goal
         contentDescription = days.joinToString("; ") {
-            "${dayFormat.format(it.dayStart)}: ${Volume.formatOz(it.ml)}"
+            "${dayFormat.format(it.dayStart)}: ${Volume.format(it.ml)}"
         }
         invalidate()
     }
@@ -67,7 +67,7 @@ class BarChartView @JvmOverloads constructor(
             if (d.ml > 0) {
                 bar.set(cx - barW / 2, baseline - h, cx + barW / 2, baseline)
                 canvas.drawRoundRect(bar, 8 * density, 8 * density, barPaint)
-                canvas.drawText(Volume.mlToOz(d.ml).roundToInt().toString(), cx, baseline - h - 6 * density, textPaint)
+                canvas.drawText(Volume.toDisplay(d.ml).roundToInt().toString(), cx, baseline - h - 6 * density, textPaint)
             }
             canvas.drawText(dayFormat.format(d.dayStart), cx, height - 6 * density, textPaint)
         }

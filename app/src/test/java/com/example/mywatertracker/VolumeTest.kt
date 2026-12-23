@@ -26,4 +26,9 @@ class VolumeTest {
         assertEquals("Pink Owala \u00D72", Volume.label("Pink Owala", 2.0))
         assertEquals("Pink Owala \u00D7\u00BD", Volume.label("Pink Owala", 0.5))
     }
+
+    @Test fun allUnitsShowsOzMlAndCups() {
+        assertEquals("64 oz \u00B7 1,893 ml \u00B7 8 cups", Volume.allUnits(1893).replace('\u00A0', ' '))
+        assertEquals("8 oz \u00B7 237 ml \u00B7 1 cup", Volume.allUnits(237))
+    }
 }

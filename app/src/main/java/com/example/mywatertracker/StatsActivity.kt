@@ -34,9 +34,9 @@ class StatsActivity : AppCompatActivity() {
 
         binding.chart.setData(week, goal)
 
-        binding.statAverage.statValue.text = Volume.formatOz(thisWeek / 7)
+        binding.statAverage.statValue.text = Volume.format(thisWeek / 7)
         binding.statAverage.statLabel.text = "Daily average"
-        binding.statBest.statValue.text = Volume.formatOz(Stats.bestDay(entries))
+        binding.statBest.statValue.text = Volume.format(Stats.bestDay(entries))
         binding.statBest.statLabel.text = "Best day"
         val streak = Stats.streak(entries, goal, now)
         binding.statStreak.statValue.text = streak.toString()
@@ -45,13 +45,13 @@ class StatsActivity : AppCompatActivity() {
         binding.trendText.text = when {
             entries.isEmpty() -> "Log some water and your trends will show up here."
             previous == 0 && thisWeek == 0 -> "Nothing logged in the last two weeks."
-            previous == 0 -> "You've logged ${Volume.formatOz(thisWeek)} this week. Nice start!"
+            previous == 0 -> "You've logged ${Volume.format(thisWeek)} this week. Nice start!"
             else -> {
                 val pct = ((thisWeek - previous) * 100.0 / previous).roundToInt()
                 when {
-                    pct > 0 -> "Up $pct% compared with the previous 7 days (${Volume.formatOz(thisWeek)} vs ${Volume.formatOz(previous)})."
-                    pct < 0 -> "Down ${abs(pct)}% compared with the previous 7 days (${Volume.formatOz(thisWeek)} vs ${Volume.formatOz(previous)})."
-                    else -> "Same as the previous 7 days (${Volume.formatOz(thisWeek)})."
+                    pct > 0 -> "Up $pct% compared with the previous 7 days (${Volume.format(thisWeek)} vs ${Volume.format(previous)})."
+                    pct < 0 -> "Down ${abs(pct)}% compared with the previous 7 days (${Volume.format(thisWeek)} vs ${Volume.format(previous)})."
+                    else -> "Same as the previous 7 days (${Volume.format(thisWeek)})."
                 }
             }
         }

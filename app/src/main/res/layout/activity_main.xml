@@ -51,6 +51,16 @@
                     android:textColor="?attr/colorOnPrimaryContainer"
                     tools:text="3 / 8 cups" />
 
+                <TextView
+                    android:id="@+id/goalEquivalents"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:alpha="0.8"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    tools:text="Goal: 64 oz · 1,893 ml · 8 cups" />
+
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/goalProgress"
                     android:layout_width="match_parent"
