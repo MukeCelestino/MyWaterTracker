@@ -39,11 +39,22 @@ class MainActivity : AppCompatActivity() {
         val view = binding.root
         setContentView(view)
 
+        accountsRecyclerView = findViewById(R.id.records)
+        val articleAdapter = AccountAdapter(this, accounts)
+
         binding.toolbar.inflateMenu(R.menu.menu_main)
+        updateUnitItem()
         binding.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_trends -> {
                     startActivity(Intent(this, StatsActivity::class.java)); true
+                }
+                R.id.action_unit -> {
+                    Volume.toggleUnit(this)
+                    updateUnitItem()
+                    updateSummary()
+                    articleAdapter.notifyDataSetChanged()
+                    true
                 }
                 R.id.action_containers -> {
                     startActivity(Intent(this, ContainersActivity::class.java)); true
@@ -58,8 +69,6 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
         }
 
-        accountsRecyclerView = findViewById(R.id.records)
-        val articleAdapter = AccountAdapter(this, accounts)
         accountsRecyclerView.adapter = articleAdapter
         accountsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.summary.setOnClickListener { showGoalDialog() }
@@ -96,25 +105,36 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateSummary() {
         val goal = goalMl
-        binding.todayTotal.text = "${Volume.ozNumber(todayMl)} / ${Volume.formatOz(goal)}"
+        binding.todayTotal.text = "${Volume.number(todayMl)} / ${Volume.format(goal)}"
+        binding.goalEquivalents.text = "Goal: ${Volume.allUnits(goal)}"
         binding.goalProgress.setProgressCompat((todayMl * 100 / goal).coerceAtMost(100), true)
         binding.goalHint.text =
             if (todayMl >= goal) "Goal reached!" else "Tap to change your daily goal"
     }
 
+    /** The toolbar button shows the unit in use; tapping it switches to the other one. */
+    private fun updateUnitItem() {
+        binding.toolbar.menu.findItem(R.id.action_unit)?.title = Volume.unit.label
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateSummary()
+    }
+
     private fun showGoalDialog() {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(Volume.ozNumber(goalMl))
+            setText(Volume.number(goalMl))
             setSelection(text.length)
         }
         AlertDialog.Builder(this)
-            .setTitle("Daily goal (oz)")
+            .setTitle("Daily goal (${Volume.unit.label})")
             .setView(input)
             .setPositiveButton("Save") { _, _ ->
                 val value = input.text.toString().toDoubleOrNull()
                 if (value != null && value > 0) {
-                    goalMl = Volume.ozToMl(value)
+                    goalMl = Volume.toMl(value)
                     updateSummary()
                 } else {
                     Toast.makeText(this, "Enter a number above 0", Toast.LENGTH_SHORT).show()

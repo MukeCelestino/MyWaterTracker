@@ -47,8 +47,9 @@ class ContainersActivity : AppCompatActivity() {
         val form = DialogContainerBinding.inflate(LayoutInflater.from(this))
         if (existing != null) {
             form.nameInput.setText(existing.name)
-            form.sizeInput.setText(Volume.ozNumber(existing.volumeMl))
+            form.sizeInput.setText(Volume.number(existing.volumeMl))
         }
+        form.sizeLayout.hint = "Size (${Volume.unit.label})"
         val builder = AlertDialog.Builder(this)
             .setTitle(if (existing == null) "New container" else "Edit container")
             .setView(form.root)
@@ -60,12 +61,12 @@ class ContainersActivity : AppCompatActivity() {
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val name = form.nameInput.text.toString().trim()
-            val oz = form.sizeInput.text.toString().toDoubleOrNull()
+            val size = form.sizeInput.text.toString().toDoubleOrNull()
             form.nameLayout.error = if (name.isEmpty()) "Give it a name" else null
-            form.sizeLayout.error = if (oz == null || oz <= 0) "Enter a size above 0" else null
-            if (name.isEmpty() || oz == null || oz <= 0) return@setOnClickListener
+            form.sizeLayout.error = if (size == null || size <= 0) "Enter a size above 0" else null
+            if (name.isEmpty() || size == null || size <= 0) return@setOnClickListener
 
-            val ml = Volume.ozToMl(oz)
+            val ml = Volume.toMl(size)
             appScope.launch {
                 if (existing == null) dao.insert(ContainerEntity(name, ml))
                 else dao.update(existing.copy(name = name, volumeMl = ml))
@@ -100,7 +101,7 @@ class ContainersActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val c = containers[position]
             holder.name.text = c.name
-            holder.size.text = Volume.formatOz(c.volumeMl)
+            holder.size.text = Volume.format(c.volumeMl)
             holder.itemView.setOnClickListener { showDialog(c) }
         }
 

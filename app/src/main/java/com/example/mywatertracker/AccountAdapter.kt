@@ -44,7 +44,7 @@ class AccountAdapter (private val context: Context, private val accounts: List<A
             val day = if (DateUtils.isToday(account.timestamp)) "Today"
             else DateFormat.getMediumDateFormat(context).format(account.timestamp)
             rec.text = day + ", " + DateFormat.getTimeFormat(context).format(account.timestamp)
-            amt.text = Volume.formatOz(account.amountMl)
+            amt.text = Volume.format(account.amountMl)
             sub.text = account.containerLabel
             sub.visibility = if (account.containerLabel.isNullOrBlank()) View.GONE else View.VISIBLE
 

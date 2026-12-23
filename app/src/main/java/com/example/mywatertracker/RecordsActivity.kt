@@ -96,11 +96,11 @@ class RecordsActivity : AppCompatActivity() {
                     ArrayAdapter(
                         this@RecordsActivity,
                         android.R.layout.simple_dropdown_item_1line,
-                        list.map { "${it.name} \u00B7 ${Volume.formatOz(it.volumeMl)}" }
+                        list.map { "${it.name} \u00B7 ${Volume.format(it.volumeMl)}" }
                     )
                 )
                 dropdown.setText(
-                    selected?.let { "${it.name} \u00B7 ${Volume.formatOz(it.volumeMl)}" } ?: "",
+                    selected?.let { "${it.name} \u00B7 ${Volume.format(it.volumeMl)}" } ?: "",
                     false
                 )
                 updateTotal()
@@ -136,7 +136,7 @@ class RecordsActivity : AppCompatActivity() {
         val container = selected
         totalPreview.text =
             if (container != null && quantity != null)
-                "Total: ${Volume.formatOz((container.volumeMl * quantity).roundToInt())}"
+                "Total: ${Volume.format((container.volumeMl * quantity).roundToInt())}"
             else ""
     }
 
