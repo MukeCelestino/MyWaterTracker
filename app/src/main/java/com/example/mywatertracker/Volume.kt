@@ -24,7 +24,7 @@ object Volume {
 
     fun formatOz(ml: Int): String = "${ozNumber(ml)} oz"
 
-    /** "Pink Owala" for one, "Pink Owala x2" for more. */
-    fun label(name: String, quantity: Int): String =
-        if (quantity > 1) "$name \u00D7$quantity" else name
+    /** "Pink Owala" for one, "Pink Owala \u00D72" or "Pink Owala \u00D7\u00BD" for other amounts. */
+    fun label(name: String, quantity: Double): String =
+        if (kotlin.math.abs(quantity - 1.0) < 0.001) name else "$name \u00D7${Quantity.format(quantity)}"
 }

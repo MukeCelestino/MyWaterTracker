@@ -22,7 +22,8 @@ class VolumeTest {
     }
 
     @Test fun labelShowsQuantityOnlyWhenMoreThanOne() {
-        assertEquals("Pink Owala", Volume.label("Pink Owala", 1))
-        assertEquals("Pink Owala \u00D72", Volume.label("Pink Owala", 2))
+        assertEquals("Pink Owala", Volume.label("Pink Owala", 1.0))
+        assertEquals("Pink Owala \u00D72", Volume.label("Pink Owala", 2.0))
+        assertEquals("Pink Owala \u00D7\u00BD", Volume.label("Pink Owala", 0.5))
     }
 }
