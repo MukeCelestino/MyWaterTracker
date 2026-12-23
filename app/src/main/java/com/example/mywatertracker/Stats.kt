@@ -2,7 +2,7 @@ package com.example.mywatertracker
 
 import java.util.Calendar
 
-data class DayTotal(val dayStart: Long, val cups: Int)
+data class DayTotal(val dayStart: Long, val ml: Int)
 
 /** Pure helpers for the Trends screen. */
 object Stats {
@@ -20,9 +20,9 @@ object Stats {
     }.timeInMillis
 
     private fun totalsByDay(entries: List<Accnt>): Map<Long, Int> =
-        entries.groupBy { startOfDay(it.timestamp) }.mapValues { (_, v) -> v.sumOf { it.amountDrank } }
+        entries.groupBy { startOfDay(it.timestamp) }.mapValues { (_, v) -> v.sumOf { it.amountMl } }
 
-    /** The last [days] days ending today, oldest first. Days with no entries have 0 cups. */
+    /** The last [days] days ending today, oldest first. Days with no entries have 0 ml. */
     fun lastDays(entries: List<Accnt>, days: Int, now: Long): List<DayTotal> {
         val totals = totalsByDay(entries)
         return (days - 1 downTo 0).map { ago ->

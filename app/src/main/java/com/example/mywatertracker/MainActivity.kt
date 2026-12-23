@@ -27,10 +27,10 @@ class MainActivity : AppCompatActivity() {
     private val accounts = mutableListOf<Accnt>()
     private lateinit var accountsRecyclerView: RecyclerView
     private lateinit var binding: ActivityMainBinding
-    private var goalCups: Int
-        get() = GoalStore.get(this)
-        set(value) = GoalStore.set(this, value)
-    private var todayCups = 0
+    private var goalMl: Int
+        get() = GoalStore.getMl(this)
+        set(value) = GoalStore.setMl(this, value)
+    private var todayMl = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -41,10 +41,15 @@ class MainActivity : AppCompatActivity() {
 
         binding.toolbar.inflateMenu(R.menu.menu_main)
         binding.toolbar.setOnMenuItemClickListener {
-            if (it.itemId == R.id.action_trends) {
-                startActivity(Intent(this, StatsActivity::class.java))
-                true
-            } else false
+            when (it.itemId) {
+                R.id.action_trends -> {
+                    startActivity(Intent(this, StatsActivity::class.java)); true
+                }
+                R.id.action_containers -> {
+                    startActivity(Intent(this, ContainersActivity::class.java)); true
+                }
+                else -> false
+            }
         }
 
         val record = binding.record
@@ -65,14 +70,15 @@ class MainActivity : AppCompatActivity() {
                 databaseList.map { entity ->
                     Accnt(
                         entity.timestamp,
-                        entity.amountDrank
+                        entity.amountMl,
+                        entity.containerName
                     )
                 }.also { mappedList ->
                     accounts.clear()
                     accounts.addAll(mappedList)
                     binding.emptyState.visibility = if (mappedList.isEmpty()) View.VISIBLE else View.GONE
-                    todayCups = mappedList.filter { it.timestamp >= startOfToday() }
-                        .sumOf { it.amountDrank }
+                    todayMl = mappedList.filter { it.timestamp >= startOfToday() }
+                        .sumOf { it.amountMl }
                     updateSummary()
                     articleAdapter.notifyDataSetChanged()
                 }
@@ -89,26 +95,26 @@ class MainActivity : AppCompatActivity() {
     }.timeInMillis
 
     private fun updateSummary() {
-        val goal = goalCups
-        binding.todayTotal.text = "$todayCups / $goal cups"
-        binding.goalProgress.setProgressCompat((todayCups * 100 / goal).coerceAtMost(100), true)
+        val goal = goalMl
+        binding.todayTotal.text = "${Volume.ozNumber(todayMl)} / ${Volume.formatOz(goal)}"
+        binding.goalProgress.setProgressCompat((todayMl * 100 / goal).coerceAtMost(100), true)
         binding.goalHint.text =
-            if (todayCups >= goal) "Goal reached!" else "Tap to change your daily goal"
+            if (todayMl >= goal) "Goal reached!" else "Tap to change your daily goal"
     }
 
     private fun showGoalDialog() {
         val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            setText(goalCups.toString())
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(Volume.ozNumber(goalMl))
             setSelection(text.length)
         }
         AlertDialog.Builder(this)
-            .setTitle("Daily goal (cups)")
+            .setTitle("Daily goal (oz)")
             .setView(input)
             .setPositiveButton("Save") { _, _ ->
-                val value = input.text.toString().toIntOrNull()
+                val value = input.text.toString().toDoubleOrNull()
                 if (value != null && value > 0) {
-                    goalCups = value
+                    goalMl = Volume.ozToMl(value)
                     updateSummary()
                 } else {
                     Toast.makeText(this, "Enter a number above 0", Toast.LENGTH_SHORT).show()

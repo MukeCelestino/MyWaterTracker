@@ -14,15 +14,15 @@ class StatsTest {
             timeInMillis = now
             add(Calendar.DAY_OF_YEAR, -daysAgo)
             set(Calendar.HOUR_OF_DAY, hour)
-        }.timeInMillis, cups
+        }.timeInMillis, cups, null
     )
 
     @Test fun lastDaysSumsPerDayAndFillsGaps() {
         val days = Stats.lastDays(listOf(at(0, 8, 2), at(0, 12, 3), at(2, 9, 4)), 7, now)
         assertEquals(7, days.size)
-        assertEquals(5, days.last().cups)
-        assertEquals(4, days[4].cups)
-        assertEquals(0, days[5].cups)
+        assertEquals(5, days.last().ml)
+        assertEquals(4, days[4].ml)
+        assertEquals(0, days[5].ml)
     }
 
     @Test fun bestDay() {

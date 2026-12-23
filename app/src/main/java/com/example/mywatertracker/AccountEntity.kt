@@ -8,7 +8,9 @@ import androidx.room.PrimaryKey
 data class AccountEntity(
     /** Epoch milliseconds of when the water was drunk. */
     @ColumnInfo(name = "timestamp") val timestamp: Long,
-    /** Number of cups. */
-    @ColumnInfo(name = "amountDrank") val amountDrank: Int,
+    /** Amount in millilitres. */
+    @ColumnInfo(name = "amountMl") val amountMl: Int,
+    /** Container nickname at the time (e.g. "Pink Owala x2"), kept even if the container is later edited or deleted. */
+    @ColumnInfo(name = "containerName") val containerName: String? = null,
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
 )
