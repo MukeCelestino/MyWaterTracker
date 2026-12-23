@@ -14,9 +14,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import kotlin.math.roundToInt
 
 class RecordsActivity : AppCompatActivity() {
     private val chosen = Calendar.getInstance()
@@ -26,6 +28,7 @@ class RecordsActivity : AppCompatActivity() {
     private lateinit var dropdown: AutoCompleteTextView
     private lateinit var quantityField: EditText
     private lateinit var totalPreview: TextView
+    private lateinit var fractionChips: ChipGroup
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,8 +68,19 @@ class RecordsActivity : AppCompatActivity() {
         quantityField.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) = updateTotal()
+            override fun afterTextChanged(s: Editable?) {
+                syncChips(s?.toString().orEmpty())
+                updateTotal()
+            }
         })
+
+        // Quick fractions: tapping one fills the field; editing the field by hand un-selects it.
+        fractionChips = findViewById(R.id.fractionChips)
+        for (i in 0 until fractionChips.childCount) {
+            val chip = fractionChips.getChildAt(i) as Chip
+            chip.setOnClickListener { quantityField.setText(chip.tag as String) }
+        }
+        syncChips(quantityField.text.toString())
 
         findViewById<TextView>(R.id.manageContainers).setOnClickListener {
             startActivity(Intent(this, ContainersActivity::class.java))
@@ -100,16 +114,16 @@ class RecordsActivity : AppCompatActivity() {
                 startActivity(Intent(this, ContainersActivity::class.java))
                 return@setOnClickListener
             }
-            val quantity = quantityField.text.toString().trim().toIntOrNull()
-            if (quantity == null || quantity <= 0) {
-                quantityField.error = "Enter a whole number"
+            val quantity = Quantity.parse(quantityField.text.toString())
+            if (quantity == null) {
+                quantityField.error = "Try 1/2, 0.5, 1 1/2 or 2"
                 return@setOnClickListener
             }
 
             val app = application as WaterApplication
             val entry = AccountEntity(
                 chosen.timeInMillis,
-                container.volumeMl * quantity,
+                (container.volumeMl * quantity).roundToInt(),
                 Volume.label(container.name, quantity)
             )
             app.appScope.launch { app.db.accountDao().insert(entry) }
@@ -118,11 +132,22 @@ class RecordsActivity : AppCompatActivity() {
     }
 
     private fun updateTotal() {
-        val quantity = quantityField.text.toString().trim().toIntOrNull()
+        val quantity = Quantity.parse(quantityField.text.toString())
         val container = selected
         totalPreview.text =
-            if (container != null && quantity != null && quantity > 0)
-                "Total: ${Volume.formatOz(container.volumeMl * quantity)}"
+            if (container != null && quantity != null)
+                "Total: ${Volume.formatOz((container.volumeMl * quantity).roundToInt())}"
             else ""
+    }
+
+    private fun syncChips(text: String) {
+        val wanted = text.trim()
+        var matched = false
+        for (i in 0 until fractionChips.childCount) {
+            val chip = fractionChips.getChildAt(i) as Chip
+            val isMatch = !matched && chip.tag == wanted
+            if (isMatch) matched = true
+            chip.isChecked = isMatch
+        }
     }
 }
