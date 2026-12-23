@@ -12,11 +12,18 @@ import android.widget.EditText
 import android.widget.Toast
 import android.text.InputType
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Calendar
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mywatertracker.databinding.ActivityMainBinding
+import com.example.mywatertracker.databinding.DialogGoalBinding
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.ArrayAdapter
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
@@ -122,26 +129,85 @@ class MainActivity : AppCompatActivity() {
         updateSummary()
     }
 
+    /** One way of entering the goal: a typed amount in the current unit, or a number of some container. */
+    private class GoalOption(val label: String, val mlEach: Int?) // mlEach == null -> typed amount
+
     private fun showGoalDialog() {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(Volume.number(goalMl))
-            setSelection(text.length)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Daily goal (${Volume.unit.label})")
-            .setView(input)
-            .setPositiveButton("Save") { _, _ ->
-                val value = input.text.toString().toDoubleOrNull()
-                if (value != null && value > 0) {
-                    goalMl = Volume.toMl(value)
-                    updateSummary()
-                } else {
-                    Toast.makeText(this, "Enter a number above 0", Toast.LENGTH_SHORT).show()
-                }
+        lifecycleScope.launch {
+            val containers = (application as WaterApplication).db.containerDao().getAll().first()
+            val options = mutableListOf(GoalOption("Custom amount (${Volume.unit.label})", null))
+            if (containers.none { it.name.equals("Cup", ignoreCase = true) }) {
+                options += GoalOption("Cups \u00B7 ${Volume.format(Volume.cupsToMl(1))}", Volume.cupsToMl(1))
             }
+            containers.forEach {
+                options += GoalOption("${it.name} \u00B7 ${Volume.format(it.volumeMl)}", it.volumeMl)
+            }
+            showGoalDialog(options)
+        }
+    }
+
+    private fun showGoalDialog(options: List<GoalOption>) {
+        val form = DialogGoalBinding.inflate(layoutInflater)
+        var selected = options.first()
+
+        fun parsedMl(): Int? {
+            val text = form.goalAmountInput.text.toString()
+            val ml = if (selected.mlEach == null) {
+                text.trim().toDoubleOrNull()?.takeIf { it > 0 }?.let { Volume.toMl(it) }
+            } else {
+                Quantity.parse(text)?.let { (selected.mlEach!! * it).roundToInt() }
+            }
+            return ml?.takeIf { it > 0 }
+        }
+
+        fun refresh() {
+            form.goalPreview.text = parsedMl()?.let { "Goal: ${Volume.allUnits(it)}" } ?: ""
+        }
+
+        fun select(option: GoalOption, prefill: Boolean) {
+            selected = option
+            form.goalUnitDropdown.setText(option.label, false)
+            if (option.mlEach == null) {
+                form.goalAmountLayout.hint = "Daily goal (${Volume.unit.label})"
+                form.goalAmountInput.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                if (prefill) form.goalAmountInput.setText(Volume.number(goalMl))
+            } else {
+                form.goalAmountLayout.hint = "How many? (e.g. 8, 2 1/2)"
+                form.goalAmountInput.inputType = InputType.TYPE_CLASS_TEXT
+                form.goalAmountInput.setText("1")
+            }
+            form.goalAmountInput.setSelection(form.goalAmountInput.text?.length ?: 0)
+            refresh()
+        }
+
+        form.goalUnitDropdown.setAdapter(
+            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, options.map { it.label })
+        )
+        form.goalUnitDropdown.setOnItemClickListener { _, _, position, _ -> select(options[position], prefill = true) }
+        form.goalAmountInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = refresh()
+        })
+        select(selected, prefill = true)
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Daily goal")
+            .setView(form.root)
+            .setPositiveButton("Save", null) // set below so a bad value keeps the dialog open
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val ml = parsedMl()
+            if (ml == null) {
+                form.goalAmountLayout.error = "Enter an amount above 0"
+                return@setOnClickListener
+            }
+            goalMl = ml
+            updateSummary()
+            dialog.dismiss()
+        }
     }
 
 }
