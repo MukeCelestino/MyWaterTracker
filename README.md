@@ -26,7 +26,7 @@ The following **optional** features are implemented:
 
 The following **additional** features are implemented:
 
-- [x] **Daily goal with progress** - set your own goal (default 64 oz) and see today's progress on the main screen
+- [x] **Daily goal with progress** - set your own goal (default 64 oz) as a typed amount or as a number of cups or any of your containers (e.g. 3 x Pink Owala), and see today's progress on the main screen
 - [x] **Containers** - add your own bottles, cups and glasses with a nickname and a size (e.g. "Pink Owala, 24 oz"), then pick one from a dropdown and log how much you drank - a whole bottle, several, or part of one (1/4, 1/3, 1/2, 2/3, 3/4, or type your own like 1 1/2)
 - [x] **oz / ml toggle** - tap the unit button in the toolbar to switch every amount, the goal and the trends between ounces and millilitres (amounts are stored in ml, so nothing is lost); the goal card also shows the goal in oz, ml and cups at a glance
 - [x] **Input validation** - empty or non-numeric amounts are rejected; the amount is stored as a number
