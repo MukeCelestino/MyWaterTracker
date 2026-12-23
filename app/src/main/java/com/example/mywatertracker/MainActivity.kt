@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.Toast
 import android.text.InputType
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Calendar
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -190,7 +191,7 @@ class MainActivity : AppCompatActivity() {
         })
         select(selected, prefill = true)
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Daily goal")
             .setView(form.root)
             .setPositiveButton("Save", null) // set below so a bad value keeps the dialog open

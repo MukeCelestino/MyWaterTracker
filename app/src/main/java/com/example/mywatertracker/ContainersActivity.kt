@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -50,7 +51,7 @@ class ContainersActivity : AppCompatActivity() {
             form.sizeInput.setText(Volume.number(existing.volumeMl))
         }
         form.sizeLayout.hint = "Size (${Volume.unit.label})"
-        val builder = AlertDialog.Builder(this)
+        val builder = MaterialAlertDialogBuilder(this)
             .setTitle(if (existing == null) "New container" else "Edit container")
             .setView(form.root)
             .setPositiveButton("Save", null) // set below so invalid input keeps the dialog open
@@ -75,7 +76,7 @@ class ContainersActivity : AppCompatActivity() {
         }
         if (existing != null) {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                AlertDialog.Builder(this)
+                MaterialAlertDialogBuilder(this)
                     .setTitle("Delete ${existing.name}?")
                     .setMessage("Past entries keep their name and amount.")
                     .setPositiveButton("Delete") { _, _ ->
