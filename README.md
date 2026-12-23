@@ -31,6 +31,7 @@ The following **additional** features are implemented:
 - [x] **Time picker** - choose when you drank, instead of typing the time
 - [x] **Database migration** - Room v1 to v2 keeps existing entries when upgrading
 - [x] **Unit tests** for the trends calculations (`StatsTest`)
+- [x] **Splash screen and app icon** - a water-drop logo shows while the app starts (light and dark variants) and replaces the default launcher icon
 
 ## Video Walkthrough
 
@@ -52,6 +53,7 @@ Updates since the first version:
 - Fixed saving: entries are now validated, saved from an app-wide coroutine scope (so closing the screen can't cancel the write), and the add screen returns to the list instead of stacking a new copy of it.
 - Amount is stored as an `Int` and time as a timestamp, which is what makes daily totals and trends possible. Old entries are migrated; their free-text times could not be parsed, so they were given the migration time and keep their original order.
 - Room was bumped to 2.4.3 because 2.4.2 would not generate code for `suspend` DAO methods with Kotlin 1.7.10.
+- Added a splash screen using the `androidx.core:core-splashscreen` library, with a custom water-drop logo and matching launcher icon. On Android 6-7 (API 23-25) the home-screen icon is still the old image, because those versions do not support adaptive icons.
 - Build tooling was upgraded to Android Gradle Plugin 7.4.2 and Gradle 7.5 (the package name now lives in `namespace` in `app/build.gradle`).
 
 Known gaps: no daily photo feature yet, and the v1 to v2 migration has not been tried on a device with real old data.
